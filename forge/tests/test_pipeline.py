@@ -14,8 +14,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zlib
 from pathlib import Path
+
+from forge.stage1_intake import fetch_cs2_metadata
 
 SKILL = Path(__file__).resolve().parents[2]
 SCRIPTS = SKILL / "forge"
@@ -858,6 +861,61 @@ class PipelineTest(unittest.TestCase):
                 "--paint-index", "419", "--index-file", index, "--out", out)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(str(json.loads(out.read_text())["paintIndex"]), "419")
+
+    def test_fetch_cs2_metadata_rejects_non_http_index_urls(self):
+        for index_url in ("file:///etc/passwd", "ftp://example.test/skins.json"):
+            r = run("stage1_intake/fetch_cs2_metadata.py", "--weapon", "Karambit", "--skin", "Doppler",
+                    "--index-url", index_url)
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("only http and https are allowed", r.stderr)
+
+    def test_fetch_cs2_metadata_rejects_non_http_image_urls(self):
+        index = self.dir / "skins.json"
+        index.write_text(json.dumps([
+            {"name": "Karambit | Canary", "weapon": {"name": "Karambit"}, "paint_index": 999,
+             "min_float": 0.0, "max_float": 1.0, "rarity": {"name": "Covert"},
+             "image": "file:///etc/passwd"},
+        ]))
+        download_dir = self.dir / "downloads"
+        r = run("stage1_intake/fetch_cs2_metadata.py", "--weapon", "Karambit", "--skin", "Canary",
+                "--index-file", index, "--download-image", download_dir)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("only http and https are allowed", r.stderr)
+        self.assertFalse(download_dir.exists())
+
+    def test_fetch_cs2_metadata_accepts_http_and_https_index_urls(self):
+        class FakeResponse:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, exc_type, exc_value, traceback):
+                return False
+
+            def read(self):
+                return b"[]"
+
+        for index_url in ("http://example.test/skins.json", "https://example.test/skins.json"):
+            with patch.object(fetch_cs2_metadata.urllib.request, "urlopen", return_value=FakeResponse()) as urlopen:
+                self.assertEqual(fetch_cs2_metadata.load_index(None, index_url), [])
+                urlopen.assert_called_once_with(index_url, timeout=30)
+
+    def test_fetch_cs2_metadata_accepts_http_and_https_image_urls(self):
+        for image_url in ("http://example.test/999.png", "https://example.test/999.png"):
+            index = self.dir / f"{image_url.split(':', 1)[0]}-skins.json"
+            index.write_text(json.dumps([
+                {"name": "Karambit | Canary", "weapon": {"name": "Karambit"}, "paint_index": 999,
+                 "min_float": 0.0, "max_float": 1.0, "rarity": {"name": "Covert"},
+                 "image": image_url},
+            ]))
+            with patch.object(fetch_cs2_metadata.urllib.request, "urlretrieve") as urlretrieve:
+                out = self.dir / f"{image_url.split(':', 1)[0]}-metadata.json"
+                r = fetch_cs2_metadata.main([
+                    "--weapon", "Karambit", "--skin", "Canary", "--index-file", str(index),
+                    "--download-image", str(self.dir / "downloads"), "--out", str(out), "--force",
+                ])
+                self.assertEqual(r, 0)
+                urlretrieve.assert_called_once()
+                self.assertEqual(urlretrieve.call_args.args[0], image_url)
 
     def test_locate_cs2_vpk_returns_not_found_when_absent(self):
         r = run("stage1_intake/locate_cs2_vpk.py", "--root", self.dir, "--json")
