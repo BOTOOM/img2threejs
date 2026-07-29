@@ -4,7 +4,7 @@
 > Quy tắc dùng: **geometry/hình khối sai** → dùng tên bộ phận vật lý (mục 1–3). **Texture/màu/pattern sai** → dùng thuật ngữ skin CS2 (mục 4).
 > Lưu ý bối cảnh CS2: găng tay **chỉ tồn tại dạng skin** (không có "súng" gốc như dao/súng) — chúng phủ lên bàn tay/cẳng tay người chơi ở góc nhìn thứ nhất. Vùng nhìn thấy nhiều nhất là **mu bàn tay, khớp ngón, ngón tay và cổ găng**; lòng bàn tay gần như không thấy.
 >
-> Nguồn: research NotebookLM (fast mode, 9 nguồn ready) — cs2floatchecker.com (CS2 Gloves Guide: types + float caps), steamanalyst.com (danh mục glove), csboard.com (Moto Gloves), steamcommunity.com (Cobalt Skulls), 2× reddit r/GlobalOffensive (real-life glove refs); alpinestars/adbmag.com.au, bigbiketours.com, walkervn.com (giải phẫu găng mô tô/bảo hộ). Chỗ thiếu đánh dấu [kiến thức chung].
+> Nguồn: research NotebookLM (fast mode, 9 nguồn ready) — `cs2floatchecker.com` (CS2 Gloves Guide: types + float caps), steamanalyst.com (danh mục glove), csboard.com (Moto Gloves), steamcommunity.com (Cobalt Skulls), 2× reddit r/GlobalOffensive (real-life glove refs); alpinestars/adbmag.com.au, bigbiketours.com, walkervn.com (giải phẫu găng mô tô/bảo hộ). Chỗ thiếu đánh dấu [kiến thức chung].
 > Notebook: `CS2 Item Anatomy Vocabulary — Gloves (VN+EN)` (`d353b31a`).
 > _Lưu ý: 1 nguồn (studocu.vn) fail khi index; phần anatomy được nguồn găng mô tô + CS2 guide cover đủ._
 

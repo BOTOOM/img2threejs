@@ -3,7 +3,7 @@
 > Bộ từ vựng song ngữ để **gọi đúng tên từng bộ phận của súng trường tấn công** khi mô tả lỗi fidelity trong pipeline img2threejs.
 > Quy tắc dùng: **geometry/hình khối sai** → dùng tên bộ phận vật lý (mục 1–3). **Texture/màu/pattern sai** → dùng thuật ngữ skin CS2 (mục 4).
 >
-> Nguồn: research NotebookLM (fast mode, 10 nguồn) — M16 Wikipedia (tiếng Việt) + ARMY TM 9-1005-319 (M16 manual); TM 8370-50007 (AK-47 maintenance manual); Glosbe (từ điển EN↔VI); Steyr AUG Wikipedia + cheaperthandirt.com (bullpup vs conventional); pewpewtactical.com (flash hider / muzzle brake / compensator); profilerr.net (M4A4 vs M4A1-S); cs2floatchecker.com (float/wear); white.market (pattern seed). Chỗ thiếu đánh dấu [kiến thức chung].
+> Nguồn: research NotebookLM (fast mode, 10 nguồn) — M16 Wikipedia (tiếng Việt) + ARMY TM 9-1005-319 (M16 manual); TM 8370-50007 (AK-47 maintenance manual); Glosbe (từ điển EN↔VI); Steyr AUG Wikipedia + cheaperthandirt.com (bullpup vs conventional); pewpewtactical.com (flash hider / muzzle brake / compensator); profilerr.net (M4A4 vs M4A1-S); `cs2floatchecker.com` (float/wear); white.market (pattern seed). Chỗ thiếu đánh dấu [kiến thức chung].
 > Notebook: `CS2 Item Anatomy Vocabulary — Rifles (VN+EN)` (`ed67e020`).
 
 ---
