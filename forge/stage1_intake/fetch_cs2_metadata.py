@@ -16,15 +16,23 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import urllib.parse
 import urllib.request
 from pathlib import Path
+
+
+def validate_http_url(url: str) -> str:
+    scheme = urllib.parse.urlparse(url).scheme.lower()
+    if scheme not in {"http", "https"}:
+        raise ValueError(f"unsupported URL scheme {scheme or '<none>'!r}; only http and https are allowed")
+    return url
 
 
 def load_index(index_file: Path | None, index_url: str | None) -> list[dict]:
     if index_file is not None:
         data = json.loads(index_file.expanduser().read_text(encoding="utf-8"))
     elif index_url is not None:
-        with urllib.request.urlopen(index_url, timeout=30) as response:  # noqa: S310 (user-supplied trusted URL)
+        with urllib.request.urlopen(validate_http_url(index_url), timeout=30) as response:
             data = json.loads(response.read().decode("utf-8"))
     else:
         raise ValueError("provide --index-file or --index-url")
@@ -122,10 +130,15 @@ def main(argv: list[str]) -> int:
     metadata = to_metadata(matches[0], source)
 
     if args.download_image and metadata.get("imageUrl"):
+        try:
+            image_url = validate_http_url(metadata["imageUrl"])
+        except ValueError as exc:
+            print(f"error: could not download image: {exc}", file=sys.stderr)
+            return 2
         args.download_image.expanduser().mkdir(parents=True, exist_ok=True)
         target = args.download_image.expanduser() / f"{metadata.get('paintIndex')}.png"
         try:
-            urllib.request.urlretrieve(metadata["imageUrl"], target)  # noqa: S310
+            urllib.request.urlretrieve(image_url, target)
             metadata["imagePath"] = str(target)
         except OSError as exc:
             print(f"warning: image download failed ({exc}); metadata still resolved", file=sys.stderr)
